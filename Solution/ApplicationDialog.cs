@@ -1015,7 +1015,7 @@ namespace MacroUO
             String windowText = NativeMethods.GetWindowText(windowHandle);
 
             Boolean isClassicClient = windowClass.Contains("Ultima Online") && windowText.Contains("Ultima Online - ");
-            Boolean isClassicUo = (windowClass == "SDL_app") && windowText.Contains("ClassicUO");
+            Boolean isClassicUo = (windowClass == "SDL_app") && IsClassicUoProcess(windowHandle, windowText);
 
             if (!isClassicClient && !isClassicUo)
                 return true;
@@ -1025,6 +1025,30 @@ namespace MacroUO
             m_Clients.Add(new Client(windowText, windowHandle, windowThreadId));
 
             return true;
+        }
+
+        private static Boolean IsClassicUoProcess(IntPtr windowHandle, String windowText)
+        {
+            String processName = String.Empty;
+
+            try
+            {
+                processName = System.Diagnostics.Process.GetProcessById((Int32)NativeMethods.GetProcessId(windowHandle)).ProcessName;
+            }
+            catch (ArgumentException)
+            {
+            }
+            catch (InvalidOperationException)
+            {
+            }
+
+            // ClassicUO and its forks (such as the TM Client) run on SDL and share the
+            // "SDL_app" window class. Identify them by the executable name, which stays
+            // stable even when the window title changes, and fall back to the title for
+            // any build that keeps the ClassicUO name there.
+            return (processName.IndexOf("ClassicUO", StringComparison.OrdinalIgnoreCase) >= 0)
+                || (processName.IndexOf("TmClient", StringComparison.OrdinalIgnoreCase) >= 0)
+                || (windowText.IndexOf("ClassicUO", StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
         protected override Boolean ProcessCmdKey(ref Message msg, Keys keyData)

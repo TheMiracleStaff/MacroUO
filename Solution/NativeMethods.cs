@@ -249,6 +249,11 @@ namespace MacroUO
             return GetWindowThreadProcessId(windowHandle, out UInt32 _);
         }
 
+        public static UInt32 GetProcessId(IntPtr windowHandle)
+        {
+            return (GetWindowThreadProcessId(windowHandle, out UInt32 processId) == 0) ? 0 : processId;
+        }
+
         public static UInt32 RegisterMessage(String message)
         {
             return RegisterWindowMessage(message);
